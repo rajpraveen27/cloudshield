@@ -1,0 +1,178 @@
+#!/bin/bash
+# =============================================================================
+# CloudShield — Bootstrap Terraform Remote State
+# terraform/scripts/bootstrap-state.sh
+#
+# This script creates the S3 bucket and DynamoDB table needed for Terraform
+# remote state BEFORE running 'terraform init'.
+#
+# Run this ONCE when setting up the project for the first time.
+# It is IDEMPOTENT — safe to run multiple times.
+#
+# Usage:
+#   chmod +x scripts/bootstrap-state.sh
+#   ./scripts/bootstrap-state.sh
+#
+# Prerequisites:
+#   - AWS CLI installed and configured (aws configure --profile cloudshield)
+#   - Your tfvars values set (or edit the variables below)
+# =============================================================================
+
+set -euo pipefail
+
+# --- Configuration — update these to match your terraform.tfvars ---
+AWS_PROFILE="cloudshield"
+AWS_REGION="ap-south-1"
+ACCOUNT_ID=$(aws sts get-caller-identity --profile "$AWS_PROFILE" --query Account --output text)
+STATE_BUCKET="cloudshield-tfstate-${ACCOUNT_ID}"
+REPORTS_BUCKET="cloudshield-reports-${ACCOUNT_ID}"
+DYNAMODB_TABLE="cloudshield-tf-lock"
+
+echo "=============================================="
+echo "  CloudShield — Bootstrap Remote State"
+echo "=============================================="
+echo "AWS Account: $ACCOUNT_ID"
+echo "Region:      $AWS_REGION"
+echo "State Bucket: $STATE_BUCKET"
+echo "Reports Bucket: $REPORTS_BUCKET"
+echo "DynamoDB Table: $DYNAMODB_TABLE"
+echo ""
+
+# --- Create Terraform state S3 bucket ---
+echo "[1/4] Creating Terraform state S3 bucket..."
+if aws s3api head-bucket --bucket "$STATE_BUCKET" --profile "$AWS_PROFILE" 2>/dev/null; then
+    echo "      Bucket $STATE_BUCKET already exists — skipping."
+else
+    aws s3api create-bucket \
+        --bucket "$STATE_BUCKET" \
+        --region "$AWS_REGION" \
+        --create-bucket-configuration LocationConstraint="$AWS_REGION" \
+        --profile "$AWS_PROFILE"
+    echo "      Created: $STATE_BUCKET"
+fi
+
+# Enable versioning on state bucket
+aws s3api put-bucket-versioning \
+    --bucket "$STATE_BUCKET" \
+    --versioning-configuration Status=Enabled \
+    --profile "$AWS_PROFILE"
+
+# Enable encryption on state bucket
+aws s3api put-bucket-encryption \
+    --bucket "$STATE_BUCKET" \
+    --server-side-encryption-configuration '{
+        "Rules": [{"ApplyServerSideEncryptionByDefault": {"SSEAlgorithm": "AES256"}}]
+    }' \
+    --profile "$AWS_PROFILE"
+
+# Block public access on state bucket
+aws s3api put-public-access-block \
+    --bucket "$STATE_BUCKET" \
+    --public-access-block-configuration \
+        BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true \
+    --profile "$AWS_PROFILE"
+
+echo "      State bucket configured."
+
+# --- Create compliance reports S3 bucket ---
+echo "[2/4] Creating compliance reports S3 bucket..."
+if aws s3api head-bucket --bucket "$REPORTS_BUCKET" --profile "$AWS_PROFILE" 2>/dev/null; then
+    echo "      Bucket $REPORTS_BUCKET already exists — skipping."
+else
+    aws s3api create-bucket \
+        --bucket "$REPORTS_BUCKET" \
+        --region "$AWS_REGION" \
+        --create-bucket-configuration LocationConstraint="$AWS_REGION" \
+        --profile "$AWS_PROFILE"
+    echo "      Created: $REPORTS_BUCKET"
+fi
+
+# Configure reports bucket
+aws s3api put-bucket-versioning \
+    --bucket "$REPORTS_BUCKET" \
+    --versioning-configuration Status=Enabled \
+    --profile "$AWS_PROFILE"
+
+aws s3api put-bucket-encryption \
+    --bucket "$REPORTS_BUCKET" \
+    --server-side-encryption-configuration '{
+        "Rules": [{"ApplyServerSideEncryptionByDefault": {"SSEAlgorithm": "AES256"}}]
+    }' \
+    --profile "$AWS_PROFILE"
+
+aws s3api put-public-access-block \
+    --bucket "$REPORTS_BUCKET" \
+    --public-access-block-configuration \
+        BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true \
+    --profile "$AWS_PROFILE"
+
+echo "      Reports bucket configured."
+
+# --- Create DynamoDB table for state locking ---
+echo "[3/4] Creating DynamoDB table for state locking..."
+if aws dynamodb describe-table --table-name "$DYNAMODB_TABLE" --region "$AWS_REGION" --profile "$AWS_PROFILE" 2>/dev/null; then
+    echo "      Table $DYNAMODB_TABLE already exists — skipping."
+else
+    aws dynamodb create-table \
+        --table-name "$DYNAMODB_TABLE" \
+        --attribute-definitions AttributeName=LockID,AttributeType=S \
+        --key-schema AttributeName=LockID,KeyType=HASH \
+        --billing-mode PAY_PER_REQUEST \
+        --region "$AWS_REGION" \
+        --profile "$AWS_PROFILE"
+    echo "      Created: $DYNAMODB_TABLE"
+fi
+
+# --- Generate terraform.tfvars with account-specific values ---
+echo "[4/4] Generating terraform.tfvars with your account values..."
+cat > terraform.tfvars << TFVARS
+# =============================================================
+# CloudShield — Terraform Variable Values
+# AUTO-GENERATED by bootstrap-state.sh on $(date)
+# DO NOT COMMIT THIS FILE — it is in .gitignore
+# =============================================================
+
+aws_region          = "$AWS_REGION"
+aws_account_id      = "$ACCOUNT_ID"
+
+# IMPORTANT: Replace 0.0.0.0/0 with your real IP!
+# Find it at: https://checkip.amazonaws.com/
+allowed_ssh_cidr    = "0.0.0.0/0"
+allowed_nagios_cidr = "0.0.0.0/0"
+
+key_pair_name       = "cloudshield-key"
+ubuntu_22_04_ami    = "ami-0f58b397bc5c1f2e8"
+
+control_node_instance_type = "t2.micro"
+web_server_instance_type   = "t2.micro"
+monitoring_instance_type   = "t2.micro"
+ebs_volume_size            = 20
+
+reports_bucket_name = "$REPORTS_BUCKET"
+state_bucket_name   = "$STATE_BUCKET"
+dynamodb_lock_table = "$DYNAMODB_TABLE"
+
+github_repo              = "GITHUB_USERNAME/cloudshield"
+github_actions_role_name = "cloudshield-github-actions-role"
+
+project_name = "CloudShield"
+environment  = "lab"
+owner        = "cloudshield-student"
+TFVARS
+
+echo ""
+echo "=============================================="
+echo "  Bootstrap Complete!"
+echo "=============================================="
+echo ""
+echo "Next steps:"
+echo "  1. Edit terraform.tfvars — update allowed_ssh_cidr with your real IP"
+echo "     Your IP: $(curl -s https://checkip.amazonaws.com)/32"
+echo "  2. Update providers.tf backend bucket: $STATE_BUCKET"
+echo "  3. Run: terraform init"
+echo "  4. Run: terraform validate"
+echo "  5. Run: terraform plan"
+echo ""
+echo "State bucket:   $STATE_BUCKET"
+echo "Reports bucket: $REPORTS_BUCKET"
+echo "DynamoDB table: $DYNAMODB_TABLE"

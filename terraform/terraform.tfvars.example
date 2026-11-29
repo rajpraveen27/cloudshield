@@ -1,0 +1,80 @@
+# =============================================================================
+# terraform.tfvars.example
+# CloudShield — Terraform Variable Values Template
+#
+# INSTRUCTIONS:
+#   1. Copy this file: cp terraform.tfvars.example terraform.tfvars
+#   2. Fill in your real values in terraform.tfvars
+#   3. NEVER commit terraform.tfvars — it is in .gitignore
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# AWS Configuration
+# -----------------------------------------------------------------------------
+# AWS region for all resources
+aws_region = "ap-south-1"
+
+# Your AWS Account ID (used for IAM trust policies)
+aws_account_id = "123456789012"
+
+# -----------------------------------------------------------------------------
+# Network / Access Control
+# -----------------------------------------------------------------------------
+# YOUR public IP address in CIDR notation.
+# Find it at: https://checkip.amazonaws.com/
+# Replace 0.0.0.0/0 with your real IP for security!
+# Example: "203.0.113.42/32"
+allowed_ssh_cidr = "0.0.0.0/0"
+
+# Your IP for Nagios Web UI access (usually same as SSH)
+allowed_nagios_cidr = "0.0.0.0/0"
+
+# -----------------------------------------------------------------------------
+# EC2 Configuration
+# -----------------------------------------------------------------------------
+# Name of an EXISTING EC2 Key Pair in ap-south-1
+# Create one at: EC2 Console → Key Pairs → Create key pair
+# Download and store the .pem file securely
+key_pair_name = "cloudshield-key"
+
+# Instance types (t2.micro is free-tier eligible)
+control_node_instance_type  = "t2.micro"
+web_server_instance_type    = "t2.micro"
+monitoring_instance_type    = "t2.micro"
+
+# Ubuntu 22.04 LTS AMI for ap-south-1
+# Check latest: aws ec2 describe-images --owners 099720109477 \
+#   --filters "Name=name,Values=ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-*" \
+#   --query 'sort_by(Images,&CreationDate)[-1].ImageId' --region ap-south-1
+ubuntu_22_04_ami = "ami-0f58b397bc5c1f2e8"
+
+# -----------------------------------------------------------------------------
+# S3 / Storage
+# -----------------------------------------------------------------------------
+# S3 bucket name for compliance reports (must be globally unique!)
+# Replace 'youraccount' with something unique to you
+reports_bucket_name = "cloudshield-reports-youraccount"
+
+# S3 bucket name for Terraform remote state (must be globally unique!)
+state_bucket_name = "cloudshield-tfstate-youraccount"
+
+# DynamoDB table name for Terraform state locking
+dynamodb_lock_table = "cloudshield-tf-lock"
+
+# -----------------------------------------------------------------------------
+# GitHub (for OIDC — used in Phase 7)
+# -----------------------------------------------------------------------------
+# Your GitHub username and repository name
+# Format: "username/repository-name"
+github_repo = "GITHUB_USERNAME/cloudshield"
+
+# GitHub Actions OIDC IAM role name
+github_actions_role_name = "cloudshield-github-actions-role"
+
+# -----------------------------------------------------------------------------
+# Tagging
+# -----------------------------------------------------------------------------
+# Common tags applied to all resources for cost tracking and organization
+project_name = "CloudShield"
+environment  = "lab"
+owner        = "your-name"

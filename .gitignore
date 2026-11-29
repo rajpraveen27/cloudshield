@@ -1,0 +1,110 @@
+# =============================================================================
+# CloudShield .gitignore
+# Excludes all sensitive files, local state, and generated artifacts
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Terraform
+# -----------------------------------------------------------------------------
+**/.terraform/           # Terraform provider binaries and modules cache
+*.tfstate               # Local Terraform state (contains sensitive data!)
+*.tfstate.backup        # Terraform state backups
+*.tfplan                # Saved terraform plan files (may contain secrets)
+.terraform.lock.hcl    # Keep this if you want reproducible provider versions
+                        # Remove it if you want providers to auto-update
+terraform.tfvars        # YOUR real variable values (never commit!)
+*.auto.tfvars           # Auto-loaded tfvars (also never commit!)
+override.tf             # Local overrides
+override.tf.json
+*_override.tf
+*_override.tf.json
+crash.log               # Terraform crash logs
+
+# -----------------------------------------------------------------------------
+# SSH Keys and Certificates
+# -----------------------------------------------------------------------------
+*.pem                   # EC2 private keys
+*.key                   # Private keys of any kind
+*.p12                   # PKCS12 certificates
+*.pfx                   # PKCS12 certificates (Windows naming)
+id_rsa                  # SSH private keys
+id_ed25519
+*.pub                   # Public keys (commit selectively, not bulk)
+
+# -----------------------------------------------------------------------------
+# Secrets and Credentials
+# -----------------------------------------------------------------------------
+.env                    # Environment variable files with secrets
+.env.*                  # Any variant (.env.local, .env.prod, etc.)
+secrets.yml
+secrets.yaml
+*credentials*           # AWS credentials files
+*.csv                   # Access key CSV files from AWS console
+
+# -----------------------------------------------------------------------------
+# Python
+# -----------------------------------------------------------------------------
+__pycache__/            # Python bytecode cache
+*.pyc                   # Compiled Python files
+*.pyo
+*.pyd
+.Python
+venv/                   # Virtual environment directory
+env/
+ENV/
+.venv/
+pip-log.txt
+pip-delete-this-directory.txt
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# -----------------------------------------------------------------------------
+# Ansible
+# -----------------------------------------------------------------------------
+*.retry                 # Ansible retry files from failed runs
+ansible/inventory/hosts.yml  # Generated from Terraform outputs (dynamic)
+
+# -----------------------------------------------------------------------------
+# Scanning Reports (generated artifacts - stored in S3, not git)
+# -----------------------------------------------------------------------------
+scanning/reports/
+*.sarif                 # SARIF files are uploaded to GitHub, not committed
+trivy-results*.json
+openscap-results*.xml
+openscap-report*.html
+compliance-report*.json
+compliance-report*.html
+
+# -----------------------------------------------------------------------------
+# OS and Editor Files
+# -----------------------------------------------------------------------------
+.DS_Store               # macOS finder metadata
+Thumbs.db               # Windows thumbnail cache
+*.swp                   # Vim swap files
+*.swo
+*~                      # Emacs backup files
+.idea/                  # JetBrains IDE
+.vscode/settings.json  # VS Code personal settings (keep extensions.json)
+*.iml
+
+# -----------------------------------------------------------------------------
+# Logs
+# -----------------------------------------------------------------------------
+*.log
+logs/
+/var/log/
+
+# -----------------------------------------------------------------------------
+# Nagios
+# -----------------------------------------------------------------------------
+monitoring/nagios/var/   # Runtime Nagios files
+
+# -----------------------------------------------------------------------------
+# Docker
+# -----------------------------------------------------------------------------
+.dockerignore
+docker-compose.override.yml
