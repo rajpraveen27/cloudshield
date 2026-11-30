@@ -1,0 +1,23 @@
+# CloudShield Monitored Hosts
+
+define host {
+    use                     generic-host
+    host_name               web-server
+    alias                   CloudShield Web Server (Nginx)
+    address                 {{ hostvars['web-server']['private_ip'] | default(hostvars['web-server']['ansible_host']) }}
+    max_check_attempts      3
+    check_period            24x7
+    notification_interval   30
+    notification_period     24x7
+}
+
+define host {
+    use                     generic-host
+    host_name               control-node
+    alias                   CloudShield Control Node
+    address                 {{ hostvars['control-node']['private_ip'] | default(hostvars['control-node']['ansible_host']) }}
+    max_check_attempts      3
+    check_period            24x7
+    notification_interval   30
+    notification_period     24x7
+}

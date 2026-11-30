@@ -1,0 +1,133 @@
+# =============================================================================
+# SSH Server Configuration — Hardened
+# ansible/roles/hardening/templates/sshd_config.j2
+#
+# CIS Ubuntu 22.04 LTS Benchmark compliant SSH configuration.
+# Applied by Ansible; enforced by Puppet.
+# =============================================================================
+
+# Protocol version — SSHv1 has known vulnerabilities, use v2 only
+Protocol {{ ssh_protocol }}
+
+# Port — using standard port 22 (change if many scan attempts)
+Port {{ ssh_port }}
+
+# Listen on all interfaces
+ListenAddress 0.0.0.0
+
+# Host key files
+HostKey /etc/ssh/ssh_host_rsa_key
+HostKey /etc/ssh/ssh_host_ecdsa_key
+HostKey /etc/ssh/ssh_host_ed25519_key
+
+# =============================================================================
+# AUTHENTICATION SETTINGS
+# =============================================================================
+
+# CRITICAL: Disable root login — always connect as ubuntu and use sudo
+PermitRootLogin {{ ssh_permit_root_login }}
+
+# CRITICAL: Disable password authentication — only SSH keys allowed
+PasswordAuthentication {{ ssh_password_authentication }}
+
+# Don't allow empty passwords
+PermitEmptyPasswords {{ ssh_permit_empty_passwords }}
+
+# Challenge-response (keyboard-interactive) authentication
+ChallengeResponseAuthentication no
+
+# PAM authentication
+UsePAM yes
+
+# Maximum authentication attempts before disconnecting
+MaxAuthTries {{ ssh_max_auth_tries }}
+
+# Time given to authenticate before disconnecting
+LoginGraceTime {{ ssh_login_grace_time }}
+
+# Public key authentication (keep enabled — this is how we connect)
+PubkeyAuthentication yes
+AuthorizedKeysFile .ssh/authorized_keys
+
+# =============================================================================
+# SESSION SETTINGS
+# =============================================================================
+
+# Idle timeout: disconnect after 5 minutes of inactivity
+# ClientAliveInterval * ClientAliveCountMax = total idle time
+# 300 * 0 = disconnect after first keep-alive interval with no response
+ClientAliveInterval {{ ssh_client_alive_interval }}
+ClientAliveCountMax {{ ssh_client_alive_count_max }}
+
+# Maximum number of concurrent unauthenticated connections
+MaxStartups 10:30:60
+
+# Maximum sessions per network connection
+MaxSessions 4
+
+# =============================================================================
+# SECURITY SETTINGS
+# =============================================================================
+
+# Disable X11 forwarding (GUI tunneling) — not needed
+X11Forwarding {{ ssh_x11_forwarding }}
+
+# Disable TCP port forwarding — prevents using SSH as a proxy
+AllowTcpForwarding {{ ssh_allow_tcp_forwarding }}
+
+# Disable agent forwarding — reduces risk of credential theft
+AllowAgentForwarding no
+
+# Disable gateway ports (port forwarding from other hosts)
+GatewayPorts no
+
+# Disable tunnel device forwarding
+PermitTunnel no
+
+# Don't process ~/.ssh/environment files (could override PATH)
+PermitUserEnvironment no
+
+# Use DNS for reverse lookups (disable for speed in AWS)
+UseDNS {{ ssh_use_dns }}
+
+# =============================================================================
+# CIPHERS AND ALGORITHMS (CIS Benchmark Compliant)
+# Only allow strong, modern algorithms
+# =============================================================================
+
+# Strong key exchange algorithms only
+KexAlgorithms curve25519-sha256,curve25519-sha256@libssh.org,diffie-hellman-group14-sha256,diffie-hellman-group16-sha512,diffie-hellman-group18-sha512
+
+# Strong ciphers only (AES-GCM and ChaCha20)
+Ciphers chacha20-poly1305@openssh.com,aes128-ctr,aes192-ctr,aes256-ctr,aes128-gcm@openssh.com,aes256-gcm@openssh.com
+
+# Strong MAC algorithms only (SHA-256 and SHA-512)
+MACs umac-128-etm@openssh.com,hmac-sha2-256-etm@openssh.com,hmac-sha2-512-etm@openssh.com
+
+# =============================================================================
+# LOGGING
+# =============================================================================
+
+# Log level — INFO is good for production; VERBOSE for debugging
+SyslogFacility AUTH
+LogLevel INFO
+
+# =============================================================================
+# DISPLAY
+# =============================================================================
+
+# Show login banner from /etc/issue.net
+Banner {{ ssh_banner }}
+
+# Print last login information
+PrintLastLog yes
+
+# Print MOTD (Message of the Day)
+PrintMotd no  # Handled by PAM
+
+# =============================================================================
+# SUBSYSTEMS
+# =============================================================================
+
+# SFTP subsystem (keep for file transfers)
+Subsystem sftp /usr/lib/openssh/sftp-server

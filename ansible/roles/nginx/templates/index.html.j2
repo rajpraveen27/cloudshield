@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CloudShield Web Server</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #0a0a1a; color: #e0e0e0; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+        .container { text-align: center; padding: 40px; max-width: 800px; }
+        .shield { font-size: 80px; margin-bottom: 20px; }
+        h1 { font-size: 2.5em; color: #00d4aa; margin-bottom: 10px; }
+        .subtitle { color: #888; font-size: 1.1em; margin-bottom: 30px; }
+        .badges { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 20px 0; }
+        .badge { background: #1a1a2e; border: 1px solid #00d4aa; border-radius: 20px; padding: 6px 16px; font-size: 0.85em; color: #00d4aa; }
+        .info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin: 30px 0; }
+        .info-card { background: #1a1a2e; border-left: 3px solid #00d4aa; padding: 15px; border-radius: 5px; text-align: left; }
+        .info-card h3 { color: #00d4aa; font-size: 0.9em; margin-bottom: 5px; }
+        .info-card p { font-size: 0.95em; }
+        .footer { color: #555; font-size: 0.8em; margin-top: 30px; }
+        .status { display: inline-block; width: 10px; height: 10px; background: #00d4aa; border-radius: 50%; margin-right: 5px; animation: pulse 2s infinite; }
+        @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="shield">🛡️</div>
+        <h1>CloudShield</h1>
+        <p class="subtitle">Automated Cloud Security & Compliance System</p>
+
+        <div class="badges">
+            <span class="badge">🔒 Hardened by Ansible</span>
+            <span class="badge">🤖 Enforced by Puppet</span>
+            <span class="badge">🔍 Scanned by Trivy</span>
+            <span class="badge">📋 CIS Compliant</span>
+            <span class="badge">📊 Monitored by Nagios</span>
+        </div>
+
+        <div class="info-grid">
+            <div class="info-card">
+                <h3>🌐 Cloud Provider</h3>
+                <p>AWS ap-south-1 (Mumbai)</p>
+            </div>
+            <div class="info-card">
+                <h3>💻 Operating System</h3>
+                <p>Ubuntu 22.04 LTS</p>
+            </div>
+            <div class="info-card">
+                <h3>🔧 Web Server</h3>
+                <p>Nginx (Hardened)</p>
+            </div>
+            <div class="info-card">
+                <h3><span class="status"></span>Status</h3>
+                <p>Operational & Compliant</p>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>Academic Project | CloudShield Security & Compliance System</p>
+            <p>All connections are monitored and logged by auditd + Nagios</p>
+        </div>
+    </div>
+</body>
+</html>

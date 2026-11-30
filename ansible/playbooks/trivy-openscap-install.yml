@@ -1,0 +1,199 @@
+---
+# =============================================================================
+# CloudShield — Trivy and OpenSCAP Installation Playbook
+# ansible/playbooks/trivy-openscap-install.yml
+#
+# Installs security scanning tools on the control-node:
+#   - Trivy (vulnerability scanner for IaC, filesystem, containers)
+#   - OpenSCAP (compliance scanner — CIS Ubuntu 22.04 benchmark)
+#   - SCAP Security Guide (CIS profile content files)
+#   - Python scripts for report parsing and scoring
+# =============================================================================
+
+- name: Install Trivy and OpenSCAP on control-node
+  hosts: control
+  become: true
+  gather_facts: true
+
+  tasks:
+    # -------------------------------------------------------------------------
+    # Install Trivy
+    # -------------------------------------------------------------------------
+    - name: "Trivy | Add Trivy apt repository GPG key"
+      apt_key:
+        url: https://aquasecurity.github.io/trivy-repo/deb/public.key
+        state: present
+      tags: [trivy]
+
+    - name: "Trivy | Add Trivy apt repository"
+      apt_repository:
+        repo: "deb https://aquasecurity.github.io/trivy-repo/deb {{ ansible_distribution_release }} main"
+        state: present
+        filename: trivy
+      tags: [trivy]
+
+    - name: "Trivy | Install Trivy"
+      apt:
+        name: trivy
+        state: present
+        update_cache: true
+      tags: [trivy]
+
+    - name: "Trivy | Verify Trivy installation"
+      command: trivy --version
+      register: trivy_version
+      changed_when: false
+      tags: [trivy]
+
+    - name: "Trivy | Show Trivy version"
+      debug:
+        msg: "{{ trivy_version.stdout }}"
+      tags: [trivy]
+
+    # -------------------------------------------------------------------------
+    # Install OpenSCAP and SCAP Security Guide
+    # -------------------------------------------------------------------------
+    - name: "OpenSCAP | Install OpenSCAP scanner and SCAP Security Guide"
+      apt:
+        name:
+          - libopenscap8        # OpenSCAP library
+          - openscap-scanner    # Command-line scanner (oscap)
+          - scap-security-guide # CIS, STIG, and other profiles
+          - python3-openscap    # Python bindings (optional)
+        state: present
+        update_cache: true
+      tags: [openscap]
+
+    - name: "OpenSCAP | Verify oscap installation"
+      command: oscap --version
+      register: oscap_version
+      changed_when: false
+      tags: [openscap]
+
+    - name: "OpenSCAP | Show oscap version"
+      debug:
+        msg: "{{ oscap_version.stdout_lines[0] }}"
+      tags: [openscap]
+
+    - name: "OpenSCAP | Find SCAP Security Guide content"
+      find:
+        paths: /usr/share/xml/scap/ssg/content/
+        patterns: "ssg-ubuntu*"
+      register: ssg_content
+      tags: [openscap]
+
+    - name: "OpenSCAP | Show available SSG content"
+      debug:
+        msg: "{{ ssg_content.files | map(attribute='path') | list }}"
+      tags: [openscap]
+
+    # -------------------------------------------------------------------------
+    # Install Python dependencies for report scripts
+    # -------------------------------------------------------------------------
+    - name: "Python | Install Python packages for reporting"
+      pip:
+        name:
+          - boto3       # AWS SDK (for S3 upload)
+          - lxml        # XML parsing (for OpenSCAP reports)
+          - jinja2      # HTML report templating
+          - requests    # HTTP requests
+        state: present
+        executable: pip3
+      tags: [python, scanning]
+
+    # -------------------------------------------------------------------------
+    # Deploy scanning scripts to control-node
+    # -------------------------------------------------------------------------
+    - name: "Scripts | Create scanning directory structure"
+      file:
+        path: "{{ item }}"
+        state: directory
+        owner: ubuntu
+        group: ubuntu
+        mode: '0755'
+      loop:
+        - /opt/cloudshield/scanning/trivy
+        - /opt/cloudshield/scanning/openscap
+        - /opt/cloudshield/scanning/python
+        - /opt/cloudshield/reports
+      tags: [scanning]
+
+    - name: "Scripts | Deploy OpenSCAP run script"
+      copy:
+        src: "{{ playbook_dir }}/../scanning/openscap/run_openscap.sh"
+        dest: /opt/cloudshield/scanning/openscap/run_openscap.sh
+        owner: root
+        group: root
+        mode: '0755'
+      tags: [openscap, scanning]
+
+    - name: "Scripts | Deploy Python report scripts"
+      copy:
+        src: "{{ item }}"
+        dest: "/opt/cloudshield/scanning/python/"
+        owner: ubuntu
+        group: ubuntu
+        mode: '0755'
+      with_fileglob:
+        - "{{ playbook_dir }}/../scanning/python/*.py"
+      tags: [python, scanning]
+
+    - name: "Scripts | Deploy Trivy config"
+      copy:
+        src: "{{ playbook_dir }}/../scanning/trivy/trivy.yaml"
+        dest: /opt/cloudshield/scanning/trivy/trivy.yaml
+        owner: ubuntu
+        group: ubuntu
+        mode: '0644'
+      tags: [trivy, scanning]
+
+    # -------------------------------------------------------------------------
+    # Install Docker (for Trivy container image scanning)
+    # -------------------------------------------------------------------------
+    - name: "Docker | Install Docker dependencies"
+      apt:
+        name:
+          - apt-transport-https
+          - ca-certificates
+          - gnupg
+          - lsb-release
+        state: present
+      tags: [docker]
+
+    - name: "Docker | Add Docker GPG key"
+      apt_key:
+        url: https://download.docker.com/linux/ubuntu/gpg
+        state: present
+      tags: [docker]
+
+    - name: "Docker | Add Docker repository"
+      apt_repository:
+        repo: "deb [arch=amd64] https://download.docker.com/linux/ubuntu {{ ansible_distribution_release }} stable"
+        state: present
+        filename: docker
+      tags: [docker]
+
+    - name: "Docker | Install Docker CE"
+      apt:
+        name:
+          - docker-ce
+          - docker-ce-cli
+          - containerd.io
+          - docker-compose-plugin
+        state: present
+        update_cache: true
+      tags: [docker]
+
+    - name: "Docker | Add ubuntu user to docker group"
+      user:
+        name: ubuntu
+        groups: docker
+        append: true
+      tags: [docker]
+
+    - name: "Docker | Start and enable Docker service"
+      systemd:
+        name: docker
+        state: started
+        enabled: true
+      tags: [docker]

@@ -1,0 +1,11 @@
+# CloudShield Custom Nagios Commands
+
+define command {
+    command_name    check_nrpe
+    command_line    /usr/lib/nagios/plugins/check_nrpe -H $HOSTADDRESS$ -c $ARG1$
+}
+
+define command {
+    command_name    check_cloudshield_compliance
+    command_line    /usr/bin/python3 /usr/lib/nagios/plugins/check_cloudshield_compliance.py --bucket {{ cloudshield_reports_bucket }} --region {{ cloudshield_aws_region }}
+}

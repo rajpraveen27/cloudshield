@@ -1,0 +1,7 @@
+# =============================================================================
+# CloudShield — Trivy Ignore File (.trivyignore)
+# Document any accepted/false-positive findings with justification & expiry.
+# =============================================================================
+
+# Example: public HTTP ingress on web-server is intentional for public web traffic
+# AVD-AWS-0107

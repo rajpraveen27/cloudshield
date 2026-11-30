@@ -1,0 +1,26 @@
+---
+# =============================================================================
+# CloudShield — Security Hardening Playbook
+# ansible/playbooks/hardening.yml
+#
+# Applies CIS Ubuntu 22.04 LTS benchmark hardening to all managed hosts.
+# This playbook implements the most critical security controls:
+#   - SSH hardening (disable root, password auth)
+#   - UFW firewall configuration
+#   - fail2ban for brute force protection
+#   - auditd for system call auditing
+#   - sysctl network hardening
+#   - Remove unnecessary packages
+#   - Secure file permissions
+#   - Login banner and password policy
+#   - Unattended security upgrades
+# =============================================================================
+
+- name: Security hardening on all managed hosts
+  hosts: managed
+  become: true
+  gather_facts: true
+
+  roles:
+    - role: hardening
+      tags: [hardening, security, cis]

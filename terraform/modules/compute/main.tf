@@ -31,16 +31,16 @@ resource "aws_instance" "control_node" {
   # a malicious request could read the instance metadata URL.
   metadata_options {
     http_endpoint               = "enabled"
-    http_tokens                 = "required"  # Forces IMDSv2
-    http_put_response_hop_limit = 1           # Only accessible from the instance itself
+    http_tokens                 = "required" # Forces IMDSv2
+    http_put_response_hop_limit = 1          # Only accessible from the instance itself
   }
 
   # Root EBS volume — encrypted at rest with AWS-managed key
   root_block_device {
-    volume_type           = "gp3"           # Latest generation, better performance
+    volume_type           = "gp3" # Latest generation, better performance
     volume_size           = var.ebs_volume_size
-    encrypted             = true            # Encryption at rest
-    delete_on_termination = true            # Clean up when instance terminates
+    encrypted             = true # Encryption at rest
+    delete_on_termination = true # Clean up when instance terminates
   }
 
   # User data — runs on first boot to set up the instance

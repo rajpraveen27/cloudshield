@@ -18,19 +18,19 @@ terraform {
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = "~> 5.0"  # Allow any 5.x version for stability
+      version = "~> 5.0" # Allow any 5.x version for stability
     }
   }
 
   # Remote state backend — stores terraform.tfstate in S3 with DynamoDB locking
   # This prevents concurrent applies from corrupting state
   backend "s3" {
-    bucket         = "cloudshield-tfstate-506318771000"  # Update with your account ID
-    key            = "cloudshield/terraform.tfstate"      # Path within the bucket
-    region         = "ap-south-1"
-    encrypt        = true                                  # Encrypt state at rest
-    dynamodb_table = "cloudshield-tf-lock"                # For state locking
-    profile        = "cloudshield"                         # AWS CLI profile to use
+    bucket       = "cloudshield-tfstate-506318771000"
+    key          = "cloudshield/terraform.tfstate" # Path within the bucket
+    region       = "ap-south-1"
+    encrypt      = true          # Encrypt state at rest
+    use_lockfile = true          # Use native S3 locking (Terraform >= 1.10)
+    profile      = "cloudshield" # AWS CLI profile to use
   }
 }
 
@@ -39,7 +39,7 @@ terraform {
 # =============================================================================
 provider "aws" {
   region  = var.aws_region
-  profile = "cloudshield"  # Uses ~/.aws/credentials [cloudshield] profile
+  profile = "cloudshield" # Uses ~/.aws/credentials [cloudshield] profile
 
   # Default tags applied to ALL resources created by this Terraform config.
   # This makes cost tracking and resource identification much easier.

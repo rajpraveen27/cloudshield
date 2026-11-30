@@ -1,0 +1,20 @@
+# =============================================================================
+# CloudShield — Trivy Configuration
+# scanning/trivy/trivy.yaml
+# =============================================================================
+severity:
+  - CRITICAL
+  - HIGH
+  - MEDIUM
+
+exit-code: 0
+ignore-unfixed: true
+
+misconfiguration:
+  include-non-failures: false
+
+scan:
+  skip-dirs:
+    - "**/.terraform"
+    - "**/.git"
+    - "**/venv"

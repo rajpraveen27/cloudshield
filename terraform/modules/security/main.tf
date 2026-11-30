@@ -38,7 +38,7 @@ resource "aws_security_group" "control_node" {
     description = "All outbound traffic"
     from_port   = 0
     to_port     = 0
-    protocol    = "-1"  # -1 means all protocols
+    protocol    = "-1" # -1 means all protocols
     cidr_blocks = ["0.0.0.0/0"]
   }
 
@@ -187,15 +187,15 @@ data "aws_iam_policy_document" "ec2_s3_policy" {
   statement {
     effect = "Allow"
     actions = [
-      "s3:PutObject",        # Upload files
-      "s3:PutObjectAcl",     # Set object permissions
-      "s3:GetObject",        # Download existing reports
-      "s3:ListBucket",       # List bucket contents (needed for sync)
-      "s3:DeleteObject",     # Allow cleanup of old reports
+      "s3:PutObject",    # Upload files
+      "s3:PutObjectAcl", # Set object permissions
+      "s3:GetObject",    # Download existing reports
+      "s3:ListBucket",   # List bucket contents (needed for sync)
+      "s3:DeleteObject", # Allow cleanup of old reports
     ]
     resources = [
-      var.reports_bucket_arn,         # The bucket itself (for ListBucket)
-      "${var.reports_bucket_arn}/*",  # All objects within the bucket
+      var.reports_bucket_arn,        # The bucket itself (for ListBucket)
+      "${var.reports_bucket_arn}/*", # All objects within the bucket
     ]
   }
 }
@@ -251,7 +251,7 @@ resource "aws_iam_openid_connect_provider" "github_actions" {
 data "aws_iam_policy_document" "github_actions_assume_role" {
   statement {
     effect  = "Allow"
-    actions = ["sts:AssumeRoleWithWebIdentity"]  # OIDC assumption
+    actions = ["sts:AssumeRoleWithWebIdentity"] # OIDC assumption
 
     principals {
       type        = "Federated"
@@ -269,7 +269,7 @@ data "aws_iam_policy_document" "github_actions_assume_role" {
     condition {
       test     = "StringLike"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${var.github_repo}:*"]  # e.g., "repo:username/cloudshield:*"
+      values   = ["repo:${var.github_repo}:*"] # e.g., "repo:username/cloudshield:*"
     }
   }
 }

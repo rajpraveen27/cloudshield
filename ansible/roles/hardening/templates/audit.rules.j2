@@ -1,0 +1,69 @@
+# =============================================================================
+# Audit rules for CloudShield
+# ansible/roles/hardening/templates/audit.rules.j2
+#
+# These rules tell auditd what system calls and file accesses to monitor.
+# Results are logged to /var/log/audit/audit.log
+# =============================================================================
+
+## Delete all existing rules first
+-D
+
+## Increase the buffers to survive stress events
+-b 8192
+
+## Set failure mode to 1 (printk — log but continue)
+-f 1
+
+# =============================================================================
+# IDENTITY AND AUTHENTICATION
+# =============================================================================
+-w /etc/passwd -p wa -k identity          # Watch password file
+-w /etc/shadow -p wa -k identity          # Watch shadow password file
+-w /etc/group -p wa -k identity           # Watch group file
+-w /etc/gshadow -p wa -k identity         # Watch gshadow file
+-w /etc/sudoers -p wa -k identity         # Watch sudoers
+-w /etc/sudoers.d/ -p wa -k identity      # Watch sudoers.d directory
+
+# =============================================================================
+# SSH CONFIGURATION
+# =============================================================================
+-w /etc/ssh/sshd_config -p wa -k sshd    # Alert if SSH config changes
+-w /etc/ssh/ -p wa -k sshd               # Watch SSH directory
+
+# =============================================================================
+# PRIVILEGE ESCALATION
+# =============================================================================
+-w /bin/su -p x -k priv_esc              # Monitor su usage
+-w /usr/bin/sudo -p x -k priv_esc        # Monitor sudo usage
+-a always,exit -F arch=b64 -S setuid -k priv_esc
+-a always,exit -F arch=b64 -S setgid -k priv_esc
+
+# =============================================================================
+# NETWORK CONFIGURATION CHANGES
+# =============================================================================
+-a always,exit -F arch=b64 -S sethostname -k network_changes
+-w /etc/hosts -p wa -k network_changes
+-w /etc/network/ -p wa -k network_changes
+-w /etc/sysctl.conf -p wa -k network_changes
+-w /etc/sysctl.d/ -p wa -k network_changes
+
+# =============================================================================
+# CRON JOBS
+# =============================================================================
+-w /etc/cron.allow -p wa -k cron         # Watch cron allow list
+-w /etc/cron.deny -p wa -k cron          # Watch cron deny list
+-w /etc/cron.d/ -p wa -k cron            # Watch cron.d directory
+-w /etc/cron.daily/ -p wa -k cron        # Watch daily jobs
+-w /etc/cron.hourly/ -p wa -k cron       # Watch hourly jobs
+-w /etc/crontab -p wa -k cron            # Watch main crontab
+
+# =============================================================================
+# CLOUDSHIELD SPECIFIC
+# =============================================================================
+-w /opt/cloudshield/ -p wa -k cloudshield_changes
+-w /opt/cloudshield/reports/ -p rwa -k compliance_reports
+
+## Make the audit configuration immutable (requires reboot to change)
+## Uncomment for production:
+# -e 2

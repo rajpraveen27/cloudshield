@@ -1,0 +1,18 @@
+---
+# Hardening role handlers
+# ansible/roles/hardening/handlers/main.yml
+
+- name: Restart SSH
+  systemd:
+    name: sshd
+    state: restarted
+
+- name: Restart fail2ban
+  systemd:
+    name: fail2ban
+    state: restarted
+
+- name: Restart auditd
+  systemd:
+    name: auditd
+    state: restarted

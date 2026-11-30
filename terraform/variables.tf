@@ -13,7 +13,7 @@
 variable "aws_region" {
   description = "AWS region for all CloudShield resources"
   type        = string
-  default     = "ap-south-1"  # Mumbai — closest to India
+  default     = "ap-south-1" # Mumbai — closest to India
 }
 
 variable "aws_account_id" {
@@ -50,7 +50,7 @@ variable "allowed_ssh_cidr" {
     WARNING: "0.0.0.0/0" is insecure — only use as placeholder!
   EOT
   type        = string
-  default     = "0.0.0.0/0"  # REPLACE with your real IP before applying!
+  default     = "0.0.0.0/0" # REPLACE with your real IP before applying!
 
   validation {
     condition     = can(cidrnetmask(var.allowed_ssh_cidr))
@@ -61,7 +61,7 @@ variable "allowed_ssh_cidr" {
 variable "allowed_nagios_cidr" {
   description = "Your public IP in CIDR notation for Nagios web UI access (port 80)"
   type        = string
-  default     = "0.0.0.0/0"  # REPLACE with your real IP before applying!
+  default     = "0.0.0.0/0" # REPLACE with your real IP before applying!
 }
 
 # -----------------------------------------------------------------------------
@@ -86,31 +86,31 @@ variable "ubuntu_22_04_ami" {
       --query 'sort_by(Images,&CreationDate)[-1].ImageId' --region ap-south-1
   EOT
   type        = string
-  default     = "ami-0f58b397bc5c1f2e8"  # Ubuntu 22.04 LTS ap-south-1 (verify this is current)
+  default     = "ami-0f58b397bc5c1f2e8" # Ubuntu 22.04 LTS ap-south-1 (verify this is current)
 }
 
 variable "control_node_instance_type" {
   description = "EC2 instance type for the control-node (runs Ansible, Puppet, Trivy, OpenSCAP)"
   type        = string
-  default     = "t2.micro"  # Free tier eligible
+  default     = "t2.micro" # Free tier eligible
 }
 
 variable "web_server_instance_type" {
   description = "EC2 instance type for the web-server (runs Nginx, NRPE)"
   type        = string
-  default     = "t2.micro"  # Free tier eligible
+  default     = "t2.micro" # Free tier eligible
 }
 
 variable "monitoring_instance_type" {
   description = "EC2 instance type for the monitoring-server (runs Nagios Core)"
   type        = string
-  default     = "t2.micro"  # Free tier eligible (may be tight for Nagios)
+  default     = "t2.micro" # Free tier eligible (may be tight for Nagios)
 }
 
 variable "ebs_volume_size" {
   description = "Size in GB for root EBS volumes on all EC2 instances"
   type        = number
-  default     = 20  # 20 GB to accommodate all tools installed by Ansible
+  default     = 20 # 20 GB to accommodate all tools installed by Ansible
 }
 
 # -----------------------------------------------------------------------------

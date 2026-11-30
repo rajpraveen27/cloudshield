@@ -1,0 +1,17 @@
+---
+# =============================================================================
+# CloudShield — NRPE Client Installation Playbook
+# ansible/playbooks/nrpe-client.yml
+#
+# Installs nagios-nrpe-server and nagios-plugins on all monitored hosts.
+# NRPE (Nagios Remote Plugin Executor) lets Nagios run checks remotely.
+# =============================================================================
+
+- name: Install and configure NRPE client on monitored hosts
+  hosts: nrpe_clients
+  become: true
+  gather_facts: true
+
+  roles:
+    - role: nrpe_client
+      tags: [nrpe, monitoring]

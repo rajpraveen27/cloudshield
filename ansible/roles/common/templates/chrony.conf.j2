@@ -1,0 +1,21 @@
+# =============================================================================
+# Chrony NTP configuration
+# ansible/roles/common/templates/chrony.conf.j2
+# =============================================================================
+
+# Indian NTP servers (pool.ntp.org)
+{% for server in ntp_servers %}
+server {{ server }} iburst
+{% endfor %}
+
+# Allow NTP client to make timestamps
+driftfile /var/lib/chrony/chrony.drift
+
+# Log NTP tracking
+logdir /var/log/chrony
+
+# Enable kernel time synchronization
+rtcsync
+
+# Step the clock if offset > 1 second (at startup only)
+makestep 1 3

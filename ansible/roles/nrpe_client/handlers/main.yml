@@ -1,0 +1,6 @@
+---
+# NRPE Client Role Handlers
+- name: Restart NRPE
+  systemd:
+    name: nagios-nrpe-server
+    state: restarted

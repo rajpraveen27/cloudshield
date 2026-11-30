@@ -1,0 +1,41 @@
+---
+# Hardening role default variables
+# ansible/roles/hardening/defaults/main.yml
+
+# --- SSH Settings ---
+ssh_port: 22
+ssh_permit_root_login: "no"
+ssh_password_authentication: "no"
+ssh_protocol: 2
+ssh_client_alive_interval: 300    # 5 minutes idle timeout
+ssh_client_alive_count_max: 0     # Disconnect after 1st idle timeout
+ssh_max_auth_tries: 3
+ssh_login_grace_time: 60
+ssh_permit_empty_passwords: "no"
+ssh_x11_forwarding: "no"
+ssh_use_dns: "no"                 # Speeds up connections
+ssh_allow_tcp_forwarding: "no"
+ssh_banner: /etc/issue.net
+
+# --- Login Banner ---
+login_banner: |
+  ******************************************************************************
+  *                        CLOUDSHIELD SECURITY NOTICE                         *
+  ******************************************************************************
+  * This system is for authorized users only. All activities on this system    *
+  * are monitored and recorded. Unauthorized access is strictly prohibited.    *
+  * By continuing to use this system, you consent to monitoring.               *
+  ******************************************************************************
+
+motd_banner: |
+
+  ██████╗██╗      ██████╗ ██╗   ██╗██████╗ ███████╗██╗  ██╗██╗███████╗██╗     ██████╗
+  ██╔════╝██║     ██╔═══██╗██║   ██║██╔══██╗██╔════╝██║  ██║██║██╔════╝██║     ██╔══██╗
+  ██║     ██║     ██║   ██║██║   ██║██║  ██║███████╗███████║██║█████╗  ██║     ██║  ██║
+  ██║     ██║     ██║   ██║██║   ██║██║  ██║╚════██║██╔══██║██║██╔══╝  ██║     ██║  ██║
+  ╚██████╗███████╗╚██████╔╝╚██████╔╝██████╔╝███████║██║  ██║██║███████╗███████╗██████╔╝
+   ╚═════╝╚══════╝ ╚═════╝  ╚═════╝ ╚═════╝ ╚══════╝╚═╝  ╚═╝╚═╝╚══════╝╚══════╝╚═════╝
+
+  Automated Cloud Security and Compliance System
+  AWS Region: ap-south-1 | Ubuntu 22.04 LTS | Hardened by Ansible + Puppet
+

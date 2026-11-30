@@ -90,9 +90,9 @@ module "compute" {
   vpc_id           = module.network.vpc_id
 
   # Security group IDs from security module
-  control_node_sg_id  = module.security.control_node_sg_id
-  web_server_sg_id    = module.security.web_server_sg_id
-  monitoring_sg_id    = module.security.monitoring_sg_id
+  control_node_sg_id = module.security.control_node_sg_id
+  web_server_sg_id   = module.security.web_server_sg_id
+  monitoring_sg_id   = module.security.monitoring_sg_id
 
   # IAM instance profile from security module
   ec2_instance_profile_name = module.security.ec2_instance_profile_name

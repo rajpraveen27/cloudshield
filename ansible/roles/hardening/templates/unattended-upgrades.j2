@@ -1,0 +1,33 @@
+// =============================================================================
+// Unattended-upgrades configuration
+// ansible/roles/hardening/templates/unattended-upgrades.j2
+// =============================================================================
+
+Unattended-Upgrade::Allowed-Origins {
+    // Ubuntu security updates only (not all updates)
+    "${distro_id}:${distro_codename}-security";
+    // Uncomment to also apply bug-fix updates:
+    // "${distro_id}:${distro_codename}-updates";
+};
+
+// Automatically fix broken packages
+Unattended-Upgrade::AutoFixInterruptedDpkg "true";
+
+// Split the upgrade into the smallest possible chunks
+Unattended-Upgrade::MinimalSteps "true";
+
+// Email about errors
+Unattended-Upgrade::Mail "root";
+
+// Remove old kernels (saves disk space)
+Unattended-Upgrade::Remove-Unused-Kernel-Packages "true";
+
+// Remove unused dependencies
+Unattended-Upgrade::Remove-Unused-Dependencies "true";
+
+// Reboot if necessary (e.g., kernel updates)
+// Set to true for automatic reboots (not ideal for lab/manual control)
+Unattended-Upgrade::Automatic-Reboot "false";
+
+// Log to syslog
+Unattended-Upgrade::SyslogEnable "true";

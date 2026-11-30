@@ -1,0 +1,20 @@
+---
+# =============================================================================
+# CloudShield — Nagios Server Installation Playbook
+# ansible/playbooks/nagios-server.yml
+#
+# Installs Nagios Core on the monitoring server and configures:
+#   - Host definitions for all CloudShield servers
+#   - Service checks (CPU, memory, disk, SSH, HTTP, processes)
+#   - Custom compliance check plugin
+#   - NRPE-based remote checks
+# =============================================================================
+
+- name: Install and configure Nagios Core on monitoring server
+  hosts: monitoring
+  become: true
+  gather_facts: true
+
+  roles:
+    - role: nagios_server
+      tags: [nagios, monitoring]

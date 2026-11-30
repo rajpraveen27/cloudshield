@@ -16,8 +16,8 @@
 # -----------------------------------------------------------------------------
 resource "aws_vpc" "main" {
   cidr_block           = var.vpc_cidr
-  enable_dns_hostnames = true  # Required for EC2 public DNS names
-  enable_dns_support   = true  # Required for DNS resolution within VPC
+  enable_dns_hostnames = true # Required for EC2 public DNS names
+  enable_dns_support   = true # Required for DNS resolution within VPC
 
   tags = {
     Name = "cloudshield-vpc"
@@ -30,9 +30,9 @@ resource "aws_vpc" "main" {
 # Internet traffic flows through the Internet Gateway
 # -----------------------------------------------------------------------------
 resource "aws_subnet" "public" {
-  vpc_id                  = aws_vpc.main.id
-  cidr_block              = var.public_subnet_cidr
-  availability_zone       = "${var.aws_region}a"  # Use first AZ in the region
+  vpc_id            = aws_vpc.main.id
+  cidr_block        = var.public_subnet_cidr
+  availability_zone = "${var.aws_region}a" # Use first AZ in the region
 
   # Automatically assign public IPs to instances launched in this subnet
   map_public_ip_on_launch = true

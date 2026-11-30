@@ -1,0 +1,32 @@
+# =============================================================================
+# fail2ban jail configuration
+# ansible/roles/hardening/templates/fail2ban-jail.local.j2
+#
+# Protects SSH from brute force attacks.
+# fail2ban reads /var/log/auth.log and bans IPs with too many failures.
+# =============================================================================
+
+[DEFAULT]
+# Ban time: 1 hour (3600 seconds) for first offense
+bantime  = 3600
+
+# Window: count failures within last 10 minutes
+findtime = 600
+
+# Max retries before banning
+maxretry = 5
+
+# Email notifications (disabled for lab)
+destemail = root@localhost
+sendername = fail2ban
+
+# Backend for log monitoring
+backend = systemd
+
+[sshd]
+enabled  = true
+port     = {{ ssh_port }}
+filter   = sshd
+logpath  = /var/log/auth.log
+maxretry = 3        # Stricter for SSH — ban after 3 failures
+bantime  = 7200     # 2 hours for SSH offenders

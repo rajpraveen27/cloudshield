@@ -1,0 +1,32 @@
+# =============================================================================
+# CloudShield default site
+# ansible/roles/nginx/templates/default-site.j2
+# =============================================================================
+
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+
+    root /var/www/cloudshield;
+    index index.html;
+
+    server_name _;
+
+    # Rate limiting
+    limit_req zone=cloudshield burst=20 nodelay;
+    limit_conn addr 10;
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+
+    # Deny access to hidden files
+    location ~ /\. {
+        deny all;
+    }
+
+    # Deny access to backup files
+    location ~* \.(bak|conf|dist|fla|inc|ini|log|psd|sh|sql|swp)$ {
+        deny all;
+    }
+}

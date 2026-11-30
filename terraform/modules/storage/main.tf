@@ -43,10 +43,11 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "reports" {
   bucket = aws_s3_bucket.reports.id
 
   rule {
+
     apply_server_side_encryption_by_default {
-      sse_algorithm = "AES256"  # AWS-managed keys (simpler than KMS for lab)
+      sse_algorithm = "AES256" # AWS-managed keys (simpler than KMS for lab)
     }
-    bucket_key_enabled = true  # Reduces KMS API calls and costs
+    bucket_key_enabled = true # Reduces KMS API calls and costs
   }
 }
 
@@ -55,10 +56,10 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "reports" {
 resource "aws_s3_bucket_public_access_block" "reports" {
   bucket = aws_s3_bucket.reports.id
 
-  block_public_acls       = true  # Block setting of public ACLs
-  block_public_policy     = true  # Block bucket policies that allow public access
-  ignore_public_acls      = true  # Ignore any existing public ACLs
-  restrict_public_buckets = true  # Restrict public bucket policies
+  block_public_acls       = true # Block setting of public ACLs
+  block_public_policy     = true # Block bucket policies that allow public access
+  ignore_public_acls      = true # Ignore any existing public ACLs
+  restrict_public_buckets = true # Restrict public bucket policies
 }
 
 # Bucket policy — only allow access from EC2 instances with the CloudShield IAM role
@@ -73,17 +74,17 @@ resource "aws_s3_bucket_policy" "reports" {
     Version = "2012-10-17"
     Statement = [
       {
-        Sid    = "DenyNonEncryptedConnections"
-        Effect = "Deny"
+        Sid       = "DenyNonEncryptedConnections"
+        Effect    = "Deny"
         Principal = "*"
-        Action = "s3:*"
+        Action    = "s3:*"
         Resource = [
           aws_s3_bucket.reports.arn,
           "${aws_s3_bucket.reports.arn}/*"
         ]
         Condition = {
           Bool = {
-            "aws:SecureTransport" = "false"  # Only allow HTTPS connections
+            "aws:SecureTransport" = "false" # Only allow HTTPS connections
           }
         }
       }
@@ -100,12 +101,16 @@ resource "aws_s3_bucket_lifecycle_configuration" "reports" {
     id     = "delete-old-reports"
     status = "Enabled"
 
+    filter {
+      prefix = ""
+    }
+
     expiration {
-      days = 90  # Delete current versions after 90 days
+      days = 90 # Delete current versions after 90 days
     }
 
     noncurrent_version_expiration {
-      noncurrent_days = 30  # Delete old versions after 30 days
+      noncurrent_days = 30 # Delete old versions after 30 days
     }
   }
 }
@@ -118,12 +123,12 @@ resource "aws_s3_bucket_lifecycle_configuration" "reports" {
 
 resource "aws_dynamodb_table" "tf_lock" {
   name         = var.dynamodb_lock_table
-  billing_mode = "PAY_PER_REQUEST"  # No capacity planning needed; pay per use
-  hash_key     = "LockID"           # Required attribute name for Terraform locking
+  billing_mode = "PAY_PER_REQUEST" # No capacity planning needed; pay per use
+  hash_key     = "LockID"          # Required attribute name for Terraform locking
 
   attribute {
     name = "LockID"
-    type = "S"  # String type
+    type = "S" # String type
   }
 
   # Enable point-in-time recovery for the lock table

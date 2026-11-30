@@ -1,0 +1,120 @@
+---
+# =============================================================================
+# CloudShield — Common Role Tasks
+# ansible/roles/common/tasks/main.yml
+#
+# Base configuration applied to all hosts:
+#   - System package update
+#   - Install essential utilities
+#   - Timezone configuration
+#   - NTP (chronyd) setup
+#   - Create CloudShield directory structure
+#   - Set hostname
+# =============================================================================
+
+# --- Update apt cache and upgrade packages ---
+- name: "APT | Update package cache"
+  apt:
+    update_cache: true
+    cache_valid_time: 3600  # Only update if cache is older than 1 hour
+  tags: [packages]
+
+- name: "APT | Upgrade all installed packages to latest"
+  apt:
+    upgrade: safe  # 'safe' doesn't remove packages; safer than 'full'
+  tags: [packages]
+
+# --- Install common utilities ---
+- name: "APT | Install essential packages"
+  apt:
+    name:
+      # Version control and scripting
+      - git
+      - curl
+      - wget
+      - unzip
+      # Network tools
+      - net-tools
+      - netcat-openbsd
+      - nmap           # Only for educational/lab purposes
+      # System utilities
+      - htop
+      - vim
+      - jq             # JSON processor (useful for AWS/Terraform output)
+      - tree           # Directory tree display
+      # Python
+      - python3
+      - python3-pip
+      - python3-boto3  # AWS SDK
+      # Security basics (others installed in hardening role)
+      - gnupg
+      - ca-certificates
+      - apt-transport-https
+      # Time synchronization
+      - chrony         # NTP client/server (replaces ntpd on Ubuntu 22.04)
+    state: present
+
+# --- Set timezone ---
+- name: "Timezone | Set timezone to Asia/Kolkata (IST)"
+  timezone:
+    name: Asia/Kolkata
+  notify: Restart cron
+
+# --- Configure NTP ---
+- name: "NTP | Ensure chrony is configured for Indian NTP servers"
+  template:
+    src: chrony.conf.j2
+    dest: /etc/chrony/chrony.conf
+    owner: root
+    group: root
+    mode: '0644'
+    backup: true
+  notify: Restart chrony
+
+- name: "NTP | Ensure chrony service is started and enabled"
+  systemd:
+    name: chronyd
+    state: started
+    enabled: true
+
+# --- Create CloudShield directory structure ---
+- name: "Directories | Create CloudShield directory structure"
+  file:
+    path: "{{ item }}"
+    state: directory
+    owner: ubuntu
+    group: ubuntu
+    mode: '0755'
+  loop:
+    - /opt/cloudshield
+    - /opt/cloudshield/reports
+    - /opt/cloudshield/logs
+    - /var/log/cloudshield
+
+# --- Set hostname (matches the inventory name) ---
+- name: "Hostname | Set hostname from inventory"
+  hostname:
+    name: "cloudshield-{{ node_role }}"
+  when: node_role is defined
+
+# --- Remove unnecessary packages (reduces attack surface) ---
+- name: "APT | Remove unnecessary packages"
+  apt:
+    name:
+      - telnet         # Insecure, use SSH instead
+      - rsh-client     # Insecure remote shell
+      - rsh-redone-client
+      - talk           # Legacy chat protocol
+      - ntalk
+    state: absent
+    purge: true        # Remove config files too
+
+# --- Disable USB storage if not needed (CIS recommendation) ---
+- name: "Kernel | Disable USB storage module loading"
+  lineinfile:
+    path: /etc/modprobe.d/cloudshield-disable-usb.conf
+    line: "install usb-storage /bin/true"  # Prevents loading usb-storage module
+    create: true
+    owner: root
+    group: root
+    mode: '0644'

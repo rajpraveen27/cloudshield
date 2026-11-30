@@ -1,0 +1,70 @@
+# =============================================================================
+# NRPE Configuration
+# ansible/roles/nrpe_client/templates/nrpe.cfg.j2
+# =============================================================================
+
+# NRPE log facility
+log_facility=daemon
+
+# NRPE PID file
+pid_file=/run/nagios/nrpe.pid
+
+# Port NRPE listens on
+server_port=5666
+
+# User/group NRPE runs as
+nrpe_user=nagios
+nrpe_group=nagios
+
+# Allowed hosts — ONLY the monitoring server can run checks
+# Replace with the actual monitoring server private IP
+allowed_hosts=127.0.0.1,MONITORING_SERVER_PRIVATE_IP
+
+# Allow command arguments (needed for some checks)
+dont_blame_nrpe=0
+
+# Allow bash commands (needed for custom checks)
+allow_bash_command_substitution=0
+
+# Debug mode (disable in production)
+debug=0
+
+# Maximum packet size
+max_packet_data_size=4096
+
+# =============================================================================
+# COMMAND DEFINITIONS
+# =============================================================================
+
+# CPU usage check
+command[check_cpu]=/usr/lib/nagios/plugins/check_cpu -w 70 -c 90
+
+# Memory usage check (custom script)
+command[check_mem]=/usr/lib/nagios/plugins/check_mem.sh -w 80 -c 95
+
+# Disk usage check
+command[check_disk]=/usr/lib/nagios/plugins/check_disk -w 20% -c 10% -p /
+
+# SSH service check
+command[check_ssh]=/usr/lib/nagios/plugins/check_ssh -H 127.0.0.1
+
+# Check if nginx is running
+command[check_nginx]=/usr/lib/nagios/plugins/check_procs -C nginx -a "--" -w 1:10 -c 1:20
+
+# Check if auditd is running
+command[check_auditd]=/usr/lib/nagios/plugins/check_procs -C auditd -w 1:5 -c 1:10
+
+# Check if fail2ban is running
+command[check_fail2ban]=/usr/lib/nagios/plugins/check_procs -C fail2ban-server -w 1:5 -c 1:10
+
+# CloudShield compliance score check (custom plugin)
+command[check_compliance]=/usr/lib/nagios/plugins/check_cloudshield_compliance.py
+
+# System load check
+command[check_load]=/usr/lib/nagios/plugins/check_load -w 5.0,4.0,3.0 -c 10.0,8.0,6.0
+
+# Total processes check
+command[check_total_procs]=/usr/lib/nagios/plugins/check_procs -w 150 -c 200
+
+# Users logged in
+command[check_users]=/usr/lib/nagios/plugins/check_users -w 5 -c 10

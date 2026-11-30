@@ -1,0 +1,50 @@
+---
+# =============================================================================
+# NRPE Client Role Tasks
+# ansible/roles/nrpe_client/tasks/main.yml
+#
+# Installs nagios-nrpe-server and nagios-plugins on monitored hosts.
+# NRPE lets the Nagios server execute checks on remote hosts.
+# =============================================================================
+
+- name: "NRPE | Install NRPE and Nagios plugins"
+  apt:
+    name:
+      - nagios-nrpe-server     # NRPE daemon
+      - nagios-plugins         # Standard check plugins
+      - nagios-plugins-extra   # Additional plugins
+      - nagios-plugins-contrib # Community plugins
+    state: present
+    update_cache: true
+
+- name: "NRPE | Deploy nrpe.cfg"
+  template:
+    src: nrpe.cfg.j2
+    dest: /etc/nagios/nrpe.cfg
+    owner: root
+    group: nagios
+    mode: '0640'
+    backup: true
+  notify: Restart NRPE
+
+- name: "NRPE | Deploy custom check scripts"
+  copy:
+    src: "{{ item }}"
+    dest: /usr/lib/nagios/plugins/
+    owner: root
+    group: root
+    mode: '0755'
+  with_fileglob:
+    - "{{ role_path }}/files/check_*"
+
+- name: "NRPE | Start and enable NRPE service"
+  systemd:
+    name: nagios-nrpe-server
+    state: started
+    enabled: true
+
+- name: "NRPE | Verify NRPE is listening on port 5666"
+  wait_for:
+    port: 5666
+    state: started
+    timeout: 30

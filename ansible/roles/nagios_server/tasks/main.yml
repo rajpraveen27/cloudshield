@@ -1,0 +1,87 @@
+---
+# =============================================================================
+# CloudShield — Nagios Server Role Tasks
+# Installs Nagios4, Apache2, NRPE plugin, and CloudShield configs on Ubuntu 22.04
+# =============================================================================
+
+- name: "Nagios | Install Nagios4, plugins, Apache2, and NRPE plugin"
+  apt:
+    name:
+      - nagios4
+      - nagios-plugins
+      - nagios-nrpe-plugin
+      - apache2
+      - apache2-utils
+      - python3
+      - python3-boto3
+    state: present
+    update_cache: true
+
+- name: "Nagios | Enable required Apache modules (cgi, rewrite, auth_digest)"
+  apache2_module:
+    name: "{{ item }}"
+    state: present
+  loop:
+    - cgi
+    - rewrite
+    - authz_groupfile
+    - auth_digest
+  notify: Restart apache2
+
+- name: "Nagios | Set nagiosadmin password for web UI"
+  command: >
+    htpasswd -cb /etc/nagios4/htdigest.users nagiosadmin "{{ nagios_admin_password | default('CloudShield@2024!') }}"
+  no_log: true
+  changed_when: true
+
+- name: "Nagios | Ensure custom plugins directory exists"
+  file:
+    path: /usr/lib/nagios/plugins
+    state: directory
+    mode: "0755"
+
+- name: "Nagios | Deploy CloudShield compliance check plugin"
+  copy:
+    src: "{{ playbook_dir }}/../../monitoring/nagios/check_cloudshield_compliance.py"
+    dest: /usr/lib/nagios/plugins/check_cloudshield_compliance.py
+    mode: "0755"
+    owner: root
+    group: root
+  notify: Restart nagios4
+
+- name: "Nagios | Deploy CloudShield command definitions"
+  template:
+    src: commands.cfg.j2
+    dest: /etc/nagios4/conf.d/cloudshield-commands.cfg
+    mode: "0644"
+  notify: Restart nagios4
+
+- name: "Nagios | Deploy CloudShield host definitions"
+  template:
+    src: cloudshield-hosts.cfg.j2
+    dest: /etc/nagios4/conf.d/cloudshield-hosts.cfg
+    mode: "0644"
+  notify: Restart nagios4
+
+- name: "Nagios | Deploy CloudShield service definitions"
+  template:
+    src: cloudshield-services.cfg.j2
+    dest: /etc/nagios4/conf.d/cloudshield-services.cfg
+    mode: "0644"
+  notify: Restart nagios4
+
+- name: "Nagios | Allow port 80 in UFW if UFW is active"
+  ufw:
+    rule: allow
+    port: "80"
+    proto: tcp
+  ignore_errors: true
+
+- name: "Nagios | Ensure nagios4 and apache2 are enabled and running"
+  service:
+    name: "{{ item }}"
+    state: started
+    enabled: true
+  loop:
+    - nagios4
+    - apache2

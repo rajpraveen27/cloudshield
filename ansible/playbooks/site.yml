@@ -1,0 +1,45 @@
+---
+# =============================================================================
+# CloudShield — Master Playbook
+# ansible/playbooks/site.yml
+#
+# This is the top-level playbook that runs ALL other playbooks in order.
+# Run this to fully configure a fresh set of CloudShield servers.
+#
+# Usage:
+#   ansible-playbook -i inventory/hosts.yml playbooks/site.yml
+#
+# To run a specific phase only (using tags):
+#   ansible-playbook -i inventory/hosts.yml playbooks/site.yml --tags hardening
+#   ansible-playbook -i inventory/hosts.yml playbooks/site.yml --tags nginx
+# =============================================================================
+
+# Step 1: Apply base configuration to ALL managed hosts
+- name: "Phase 1 - Common base setup on all hosts"
+  import_playbook: common.yml
+  tags: [common, always]
+
+# Step 2: Security hardening on all managed hosts (CIS benchmark)
+- name: "Phase 2 - Security hardening (CIS benchmarks)"
+  import_playbook: hardening.yml
+  tags: [hardening, security]
+
+# Step 3: Install Nginx on web servers
+- name: "Phase 3 - Nginx web server setup"
+  import_playbook: nginx.yml
+  tags: [nginx, web]
+
+# Step 4: Install Trivy and OpenSCAP on control node
+- name: "Phase 4 - Install scanning tools (Trivy + OpenSCAP)"
+  import_playbook: trivy-openscap-install.yml
+  tags: [scanning, trivy, openscap]
+
+# Step 5: Install NRPE on all monitored hosts
+- name: "Phase 5 - Install NRPE clients"
+  import_playbook: nrpe-client.yml
+  tags: [nrpe, monitoring]
+
+# Step 6: Install Nagios Core on monitoring server
+- name: "Phase 6 - Nagios monitoring server setup"
+  import_playbook: nagios-server.yml
+  tags: [nagios, monitoring]

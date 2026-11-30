@@ -1,0 +1,19 @@
+---
+# =============================================================================
+# CloudShield — Nginx Web Server Playbook
+# ansible/playbooks/nginx.yml
+#
+# Installs and configures Nginx on web-server with:
+#   - Hardened nginx.conf (disable server tokens, security headers)
+#   - Simple HTML page as the demo application
+#   - SSL-ready configuration (self-signed cert for lab)
+# =============================================================================
+
+- name: Install and configure Nginx on web servers
+  hosts: web
+  become: true
+  gather_facts: true
+
+  roles:
+    - role: nginx
+      tags: [nginx, web]

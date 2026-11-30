@@ -1,0 +1,21 @@
+---
+# =============================================================================
+# CloudShield — Common Base Setup Playbook
+# ansible/playbooks/common.yml
+#
+# Applies base configuration to ALL managed hosts:
+#   - Update package cache and upgrade packages
+#   - Install common utilities
+#   - Set timezone and configure NTP
+#   - Create CloudShield directory structure
+#   - Set hostname
+# =============================================================================
+
+- name: Common base setup for all CloudShield hosts
+  hosts: all
+  become: true   # Run as root (sudo)
+  gather_facts: true  # Collect system information
+
+  roles:
+    - role: common
+      tags: [common]

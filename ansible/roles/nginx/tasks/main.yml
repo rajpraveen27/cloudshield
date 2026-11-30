@@ -1,0 +1,74 @@
+---
+# =============================================================================
+# Nginx Role Tasks
+# ansible/roles/nginx/tasks/main.yml
+# =============================================================================
+
+- name: "Nginx | Install Nginx"
+  apt:
+    name: nginx
+    state: present
+    update_cache: true
+
+- name: "Nginx | Deploy hardened nginx.conf"
+  template:
+    src: nginx.conf.j2
+    dest: /etc/nginx/nginx.conf
+    owner: root
+    group: root
+    mode: '0644'
+    backup: true
+    validate: 'nginx -t -c %s'
+  notify: Restart Nginx
+
+- name: "Nginx | Deploy default site configuration"
+  template:
+    src: default-site.j2
+    dest: /etc/nginx/sites-available/cloudshield
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Restart Nginx
+
+- name: "Nginx | Enable CloudShield site"
+  file:
+    src: /etc/nginx/sites-available/cloudshield
+    dest: /etc/nginx/sites-enabled/cloudshield
+    state: link
+  notify: Restart Nginx
+
+- name: "Nginx | Remove default site"
+  file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify: Restart Nginx
+
+- name: "Nginx | Create web root"
+  file:
+    path: /var/www/cloudshield
+    state: directory
+    owner: www-data
+    group: www-data
+    mode: '0755'
+
+- name: "Nginx | Deploy sample web page"
+  template:
+    src: index.html.j2
+    dest: /var/www/cloudshield/index.html
+    owner: www-data
+    group: www-data
+    mode: '0644'
+
+- name: "Nginx | Start and enable Nginx"
+  systemd:
+    name: nginx
+    state: started
+    enabled: true
+
+- name: "Nginx | Verify Nginx is running"
+  uri:
+    url: http://localhost
+    status_code: 200
+  register: nginx_check
+  retries: 3
+  delay: 5
