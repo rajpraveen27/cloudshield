@@ -264,12 +264,18 @@ data "aws_iam_policy_document" "github_actions_assume_role" {
       values   = ["sts.amazonaws.com"]
     }
 
-    # CRITICAL: Only allow specific repo and branch to assume this role
-    # This prevents other repos from assuming your role
+    # CRITICAL: Only allow specific repo to assume this role
+    # Supports both classic ("repo:owner/repo:*") and GitHub immutable ID
+    # format introduced July 2026 ("repo:owner@id/repo@id:*")
     condition {
       test     = "StringLike"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${var.github_repo}:*"] # e.g., "repo:username/cloudshield:*"
+      values = concat(
+        ["repo:${var.github_repo}:*"],
+        length(split("/", var.github_repo)) == 2 ? [
+          "repo:${split("/", var.github_repo)[0]}@*/${split("/", var.github_repo)[1]}@*:*",
+        ] : []
+      )
     }
   }
 }

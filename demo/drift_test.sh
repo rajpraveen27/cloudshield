@@ -18,7 +18,10 @@ echo "================================================================="
 echo " CloudShield Drift & Auto-Remediation Demo"
 echo "================================================================="
 
-echo "[1/5] Baseline SSH & auditd state:"
+echo "[1/5] Ensuring baseline Puppet state & checking SSH/auditd:"
+if [[ ! -f /etc/ssh/sshd_config.d/99-cloudshield-hardening.conf ]]; then
+  sudo puppet apply --modulepath="$PUPPET_DIR/modules" "$PUPPET_DIR/manifests/site.pp"
+fi
 grep -E "^PermitRootLogin" /etc/ssh/sshd_config.d/99-cloudshield-hardening.conf || true
 systemctl is-active auditd || true
 
