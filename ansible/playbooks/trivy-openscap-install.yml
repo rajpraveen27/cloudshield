@@ -57,7 +57,9 @@
       apt:
         name:
           - openscap-scanner    # Command-line scanner (oscap) and libopenscap
-          - scap-security-guide # CIS, STIG, and other profiles
+          - openscap-utils      # Includes oscap-ssh for remote scanning
+          - ssg-base            # SCAP Security Guide base content
+          - ssg-debderived      # Ubuntu / Debian CIS & STIG profiles
         state: present
         update_cache: true
       tags: [openscap]
@@ -89,14 +91,13 @@
     # Install Python dependencies for report scripts
     # -------------------------------------------------------------------------
     - name: "Python | Install Python packages for reporting"
-      pip:
+      apt:
         name:
-          - boto3       # AWS SDK (for S3 upload)
-          - lxml        # XML parsing (for OpenSCAP reports)
-          - jinja2      # HTML report templating
-          - requests    # HTTP requests
+          - python3-boto3     # AWS SDK (for S3 upload)
+          - python3-lxml      # XML parsing (for OpenSCAP reports)
+          - python3-jinja2    # HTML report templating
+          - python3-requests  # HTTP requests
         state: present
-        executable: pip3
       tags: [python, scanning]
 
     # -------------------------------------------------------------------------
@@ -118,7 +119,7 @@
 
     - name: "Scripts | Deploy OpenSCAP run script"
       copy:
-        src: "{{ playbook_dir }}/../scanning/openscap/run_openscap.sh"
+        src: "{{ playbook_dir }}/../../scanning/openscap/run_openscap.sh"
         dest: /opt/cloudshield/scanning/openscap/run_openscap.sh
         owner: root
         group: root
@@ -133,12 +134,12 @@
         group: ubuntu
         mode: '0755'
       with_fileglob:
-        - "{{ playbook_dir }}/../scanning/python/*.py"
+        - "{{ playbook_dir }}/../../scanning/python/*.py"
       tags: [python, scanning]
 
     - name: "Scripts | Deploy Trivy config"
       copy:
-        src: "{{ playbook_dir }}/../scanning/trivy/trivy.yaml"
+        src: "{{ playbook_dir }}/../../scanning/trivy/trivy.yaml"
         dest: /opt/cloudshield/scanning/trivy/trivy.yaml
         owner: ubuntu
         group: ubuntu

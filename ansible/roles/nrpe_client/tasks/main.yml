@@ -11,9 +11,7 @@
   apt:
     name:
       - nagios-nrpe-server     # NRPE daemon
-      - nagios-plugins         # Standard check plugins
-      - nagios-plugins-extra   # Additional plugins
-      - nagios-plugins-contrib # Community plugins
+      - monitoring-plugins     # Standard check plugins (check_load, check_disk, etc.)
     state: present
     update_cache: true
 
