@@ -30,21 +30,18 @@ class ssh_config {
     notify  => Service['ssh'],
   }
 
-  # Also ensure main sshd_config does not have PermitRootLogin yes
-  file_line { 'sshd_disable_root_login':
-    ensure => present,
-    path   => '/etc/ssh/sshd_config',
-    line   => 'PermitRootLogin no',
-    match  => '^#?PermitRootLogin\s+',
-    notify => Service['ssh'],
+  # Ensure main sshd_config also does not allow root login or password auth
+  # (uses built-in exec so masterless puppet apply needs no external modules)
+  exec { 'sshd_disable_root_login':
+    command => "/bin/sed -i 's/^#*PermitRootLogin.*/PermitRootLogin no/' /etc/ssh/sshd_config && /bin/grep -q '^PermitRootLogin no' /etc/ssh/sshd_config || echo 'PermitRootLogin no' >> /etc/ssh/sshd_config",
+    unless  => "/bin/grep -qE '^PermitRootLogin[[:space:]]+no$' /etc/ssh/sshd_config",
+    notify  => Service['ssh'],
   }
 
-  file_line { 'sshd_disable_password_auth':
-    ensure => present,
-    path   => '/etc/ssh/sshd_config',
-    line   => 'PasswordAuthentication no',
-    match  => '^#?PasswordAuthentication\s+',
-    notify => Service['ssh'],
+  exec { 'sshd_disable_password_auth':
+    command => "/bin/sed -i 's/^#*PasswordAuthentication.*/PasswordAuthentication no/' /etc/ssh/sshd_config && /bin/grep -q '^PasswordAuthentication no' /etc/ssh/sshd_config || echo 'PasswordAuthentication no' >> /etc/ssh/sshd_config",
+    unless  => "/bin/grep -qE '^PasswordAuthentication[[:space:]]+no$' /etc/ssh/sshd_config",
+    notify  => Service['ssh'],
   }
 
   service { 'ssh':

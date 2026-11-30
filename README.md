@@ -1,7 +1,7 @@
 # ☁️🛡️ CloudShield: Automated Cloud Security and Compliance System
 
-[![CI Pipeline](https://github.com/GITHUB_USERNAME/cloudshield/actions/workflows/ci.yml/badge.svg)](https://github.com/GITHUB_USERNAME/cloudshield/actions/workflows/ci.yml)
-[![Security Scan](https://github.com/GITHUB_USERNAME/cloudshield/actions/workflows/security-scan.yml/badge.svg)](https://github.com/GITHUB_USERNAME/cloudshield/actions/workflows/security-scan.yml)
+[![CI Pipeline](https://github.com/rajpraveen27/cloudshield/actions/workflows/ci.yml/badge.svg)](https://github.com/rajpraveen27/cloudshield/actions/workflows/ci.yml)
+[![Security Scan](https://github.com/rajpraveen27/cloudshield/actions/workflows/security-scan.yml/badge.svg)](https://github.com/rajpraveen27/cloudshield/actions/workflows/security-scan.yml)
 [![Terraform](https://img.shields.io/badge/Terraform-v1.6+-7B42BC?logo=terraform)](https://terraform.io)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
@@ -170,7 +170,7 @@ Before you begin, ensure you have installed:
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/GITHUB_USERNAME/cloudshield.git
+git clone https://github.com/rajpraveen27/cloudshield.git
 cd cloudshield
 
 # 2. Configure AWS credentials

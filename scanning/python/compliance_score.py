@@ -71,6 +71,12 @@ def render_html_report(report: Dict[str, Any]) -> str:
     )
     trivy = report["trivy_summary"]
     oscap = report["openscap_summary"]
+    oscap_details = f"Pass: {oscap.get('pass', 0)}, Fail: {oscap.get('fail', 0)}"
+    trivy_details = (
+        f"CRITICAL: {trivy.get('CRITICAL', 0)}, "
+        f"HIGH: {trivy.get('HIGH', 0)}, "
+        f"MEDIUM: {trivy.get('MEDIUM', 0)}"
+    )
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -79,8 +85,14 @@ def render_html_report(report: Dict[str, Any]) -> str:
   <title>CloudShield Compliance Report</title>
   <style>
     body {{ font-family: Arial, sans-serif; margin: 2rem; background: #f8fafc; color: #0f172a; }}
-    .card {{ background: #fff; border-radius: 8px; padding: 1.5rem; margin-bottom: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }}
-    .badge {{ display: inline-block; padding: 0.35rem 0.75rem; border-radius: 999px; color: #fff; font-weight: bold; background: {status_color}; }}
+    .card {{
+      background: #fff; border-radius: 8px; padding: 1.5rem;
+      margin-bottom: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }}
+    .badge {{
+      display: inline-block; padding: 0.35rem 0.75rem; border-radius: 999px;
+      color: #fff; font-weight: bold; background: {status_color};
+    }}
     table {{ width: 100%; border-collapse: collapse; margin-top: 0.75rem; }}
     th, td {{ border: 1px solid #e2e8f0; padding: 0.5rem 0.75rem; text-align: left; }}
     th {{ background: #f1f5f9; }}
@@ -90,14 +102,25 @@ def render_html_report(report: Dict[str, Any]) -> str:
   <div class="card">
     <h1>CloudShield Security &amp; Compliance Summary</h1>
     <p><strong>Generated (UTC):</strong> {report["generated_at"]}</p>
-    <p><strong>Overall Compliance Score:</strong> {report["overall_score"]}% <span class="badge">{report["status"]}</span></p>
+    <p>
+      <strong>Overall Compliance Score:</strong> {report["overall_score"]}%
+      <span class="badge">{report["status"]}</span>
+    </p>
   </div>
   <div class="card">
     <h2>Component Scores</h2>
     <table>
       <tr><th>Scanner</th><th>Score</th><th>Details</th></tr>
-      <tr><td>OpenSCAP (CIS Ubuntu 22.04)</td><td>{report["openscap_score"]}%</td><td>Pass: {oscap.get("pass", 0)}, Fail: {oscap.get("fail", 0)}</td></tr>
-      <tr><td>Trivy (IaC / FS / Image)</td><td>{report["trivy_score"]}%</td><td>CRITICAL: {trivy.get("CRITICAL", 0)}, HIGH: {trivy.get("HIGH", 0)}, MEDIUM: {trivy.get("MEDIUM", 0)}</td></tr>
+      <tr>
+        <td>OpenSCAP (CIS Ubuntu 22.04)</td>
+        <td>{report["openscap_score"]}%</td>
+        <td>{oscap_details}</td>
+      </tr>
+      <tr>
+        <td>Trivy (IaC / FS / Image)</td>
+        <td>{report["trivy_score"]}%</td>
+        <td>{trivy_details}</td>
+      </tr>
     </table>
   </div>
 </body>

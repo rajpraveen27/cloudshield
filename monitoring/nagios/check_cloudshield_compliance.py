@@ -60,14 +60,18 @@ def main() -> int:
     openscap_score = report.get("openscap_score", "N/A")
     trivy_score = report.get("trivy_score", "N/A")
     perfdata = f"compliance_score={score}%;80:;60:;0;100"
+    details = (
+        f"CloudShield compliance score is {score}% "
+        f"(OpenSCAP: {openscap_score}%, Trivy: {trivy_score}%) | {perfdata}"
+    )
 
     if score >= 80.0:
-        print(f"OK - CloudShield compliance score is {score}% (OpenSCAP: {openscap_score}%, Trivy: {trivy_score}%) | {perfdata}")
+        print(f"OK - {details}")
         return 0
     if score >= 60.0:
-        print(f"WARNING - CloudShield compliance score is {score}% (OpenSCAP: {openscap_score}%, Trivy: {trivy_score}%) | {perfdata}")
+        print(f"WARNING - {details}")
         return 1
-    print(f"CRITICAL - CloudShield compliance score is {score}% (OpenSCAP: {openscap_score}%, Trivy: {trivy_score}%) | {perfdata}")
+    print(f"CRITICAL - {details}")
     return 2
 
 

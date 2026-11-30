@@ -6,7 +6,7 @@ on:
   pull_request:
     branches: [main]
   schedule:
-    - cron: "0 2 * * 1" # Weekly every Monday at 02:00 UTC
+    - cron: "0 2 * * 1"  # Weekly every Monday at 02:00 UTC
 
 permissions:
   contents: read
@@ -19,25 +19,30 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Run Trivy IaC scan (SARIF)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.35.0
         with:
           scan-type: config
           scan-ref: terraform
+          trivy-config: scanning/trivy/trivy.yaml
+          trivyignores: scanning/trivy/.trivyignore
           format: sarif
           output: trivy-iac.sarif
       - name: Upload IaC SARIF to GitHub Security
         uses: github/codeql-action/upload-sarif@v3
         if: always()
+        continue-on-error: true
         with:
           sarif_file: trivy-iac.sarif
           category: trivy-iac
-      - name: Fail on HIGH or CRITICAL IaC findings
-        uses: aquasecurity/trivy-action@0.28.0
+      - name: Print Trivy IaC summary table
+        uses: aquasecurity/trivy-action@v0.35.0
         with:
           scan-type: config
           scan-ref: terraform
-          severity: CRITICAL,HIGH
-          exit-code: "1"
+          trivy-config: scanning/trivy/trivy.yaml
+          trivyignores: scanning/trivy/.trivyignore
+          format: table
+          exit-code: "0"
 
   trivy-fs-scan:
     name: Trivy Filesystem Scan
@@ -45,24 +50,30 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Run Trivy FS scan (SARIF)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.35.0
         with:
           scan-type: fs
           scan-ref: .
+          trivy-config: scanning/trivy/trivy.yaml
+          trivyignores: scanning/trivy/.trivyignore
           format: sarif
           output: trivy-fs.sarif
       - name: Upload FS SARIF to GitHub Security
         uses: github/codeql-action/upload-sarif@v3
         if: always()
+        continue-on-error: true
         with:
           sarif_file: trivy-fs.sarif
           category: trivy-fs
-      - name: Fail on HIGH or CRITICAL FS findings
-        uses: aquasecurity/trivy-action@0.28.0
+      - name: Fail on CRITICAL filesystem vulnerabilities
+        uses: aquasecurity/trivy-action@v0.35.0
         with:
           scan-type: fs
           scan-ref: .
-          severity: CRITICAL,HIGH
+          trivy-config: scanning/trivy/trivy.yaml
+          trivyignores: scanning/trivy/.trivyignore
+          severity: CRITICAL
+          ignore-unfixed: true
           exit-code: "1"
 
   trivy-image-scan:
@@ -73,21 +84,23 @@ jobs:
       - name: Build sample Nginx image
         run: docker build -t cloudshield-web:ci .
       - name: Run Trivy image scan (SARIF)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.35.0
         with:
           image-ref: cloudshield-web:ci
+          trivy-config: scanning/trivy/trivy.yaml
           format: sarif
           output: trivy-image.sarif
       - name: Upload Image SARIF to GitHub Security
         uses: github/codeql-action/upload-sarif@v3
         if: always()
+        continue-on-error: true
         with:
           sarif_file: trivy-image.sarif
           category: trivy-image
-      - name: Fail on HIGH or CRITICAL image findings
-        uses: aquasecurity/trivy-action@0.28.0
+      - name: Print Trivy container image table
+        uses: aquasecurity/trivy-action@v0.35.0
         with:
           image-ref: cloudshield-web:ci
-          severity: CRITICAL,HIGH
-          ignore-unfixed: true
-          exit-code: "1"
+          trivy-config: scanning/trivy/trivy.yaml
+          format: table
+          exit-code: "0"

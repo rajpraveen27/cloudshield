@@ -11,10 +11,18 @@ permissions:
 
 env:
   AWS_REGION: ap-south-1
+  TF_VAR_aws_account_id: "506318771000"
+  TF_VAR_reports_bucket_name: "cloudshield-reports-506318771000"
+  TF_VAR_state_bucket_name: "cloudshield-tfstate-506318771000"
+  TF_VAR_github_repo: "rajpraveen27/cloudshield"
+  TF_VAR_control_node_instance_type: "t3.micro"
+  TF_VAR_web_server_instance_type: "t3.micro"
+  TF_VAR_monitoring_instance_type: "t3.micro"
+  TF_VAR_owner: "rajpraveen27"
 
 jobs:
   terraform-plan:
-    name: Terraform Plan
+    name: Terraform Plan (OIDC)
     runs-on: ubuntu-latest
     outputs:
       has_changes: ${{ steps.plan.outputs.exitcode == '2' }}
@@ -25,9 +33,16 @@ jobs:
         with:
           role-to-assume: arn:aws:iam::506318771000:role/cloudshield-github-actions-role
           aws-region: ${{ env.AWS_REGION }}
+      - name: Configure AWS profile for Terraform backend
+        run: |
+          aws configure set aws_access_key_id "$AWS_ACCESS_KEY_ID" --profile cloudshield
+          aws configure set aws_secret_access_key "$AWS_SECRET_ACCESS_KEY" --profile cloudshield
+          aws configure set aws_session_token "$AWS_SESSION_TOKEN" --profile cloudshield
+          aws configure set region "$AWS_REGION" --profile cloudshield
+          aws sts get-caller-identity --profile cloudshield
       - uses: hashicorp/setup-terraform@v3
         with:
-          terraform_version: "1.10.0"
+          terraform_version: "1.15.4"
       - name: Terraform Init
         run: terraform -chdir=terraform init
       - name: Terraform Plan
@@ -37,8 +52,11 @@ jobs:
   terraform-apply:
     name: Terraform Apply & Ansible Hardening
     needs: terraform-plan
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     environment: production
+    env:
+      HAS_SSH_KEY: ${{ secrets.EC2_SSH_PRIVATE_KEY != '' }}
     steps:
       - uses: actions/checkout@v4
       - name: Configure AWS Credentials via GitHub OIDC
@@ -46,18 +64,26 @@ jobs:
         with:
           role-to-assume: arn:aws:iam::506318771000:role/cloudshield-github-actions-role
           aws-region: ${{ env.AWS_REGION }}
+      - name: Configure AWS profile for Terraform backend
+        run: |
+          aws configure set aws_access_key_id "$AWS_ACCESS_KEY_ID" --profile cloudshield
+          aws configure set aws_secret_access_key "$AWS_SECRET_ACCESS_KEY" --profile cloudshield
+          aws configure set aws_session_token "$AWS_SESSION_TOKEN" --profile cloudshield
+          aws configure set region "$AWS_REGION" --profile cloudshield
       - uses: hashicorp/setup-terraform@v3
         with:
-          terraform_version: "1.10.0"
+          terraform_version: "1.15.4"
       - name: Terraform Init & Apply
         run: |
           terraform -chdir=terraform init
           terraform -chdir=terraform apply -auto-approve -no-color
       - name: Install Ansible & Configure EC2 Hosts
-        if: ${{ secrets.EC2_SSH_PRIVATE_KEY != '' }}
+        if: env.HAS_SSH_KEY == 'true'
+        env:
+          EC2_SSH_PRIVATE_KEY: ${{ secrets.EC2_SSH_PRIVATE_KEY }}
         run: |
           pip install ansible
           mkdir -p ~/.ssh
-          echo "${{ secrets.EC2_SSH_PRIVATE_KEY }}" > ~/.ssh/cloudshield-key.pem
+          echo "$EC2_SSH_PRIVATE_KEY" > ~/.ssh/cloudshield-key.pem
           chmod 600 ~/.ssh/cloudshield-key.pem
           ansible-playbook -i ansible/inventory/hosts.yml ansible/playbooks/site.yml
