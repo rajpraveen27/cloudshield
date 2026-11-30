@@ -1,7 +1,7 @@
 # CloudShield Custom Nagios Commands
 
 define command {
-    command_name    check_nrpe
+    command_name    check_cloudshield_nrpe
     command_line    /usr/lib/nagios/plugins/check_nrpe -H $HOSTADDRESS$ -c $ARG1$
 }
 

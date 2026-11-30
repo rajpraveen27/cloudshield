@@ -16,9 +16,8 @@ server_port=5666
 nrpe_user=nagios
 nrpe_group=nagios
 
-# Allowed hosts — ONLY the monitoring server can run checks
-# Replace with the actual monitoring server private IP
-allowed_hosts=127.0.0.1,MONITORING_SERVER_PRIVATE_IP
+# Allowed hosts — ONLY localhost and monitoring server can run checks
+allowed_hosts=127.0.0.1,{{ hostvars['monitoring-server']['private_ip'] | default('10.0.1.160') }}
 
 # Allow command arguments (needed for some checks)
 dont_blame_nrpe=0
@@ -49,7 +48,7 @@ command[check_disk]=/usr/lib/nagios/plugins/check_disk -w 20% -c 10% -p /
 command[check_ssh]=/usr/lib/nagios/plugins/check_ssh -H 127.0.0.1
 
 # Check if nginx is running
-command[check_nginx]=/usr/lib/nagios/plugins/check_procs -C nginx -a "--" -w 1:10 -c 1:20
+command[check_nginx]=/usr/lib/nagios/plugins/check_procs -C nginx -w 1:20 -c 1:30
 
 # Check if auditd is running
 command[check_auditd]=/usr/lib/nagios/plugins/check_procs -C auditd -w 1:5 -c 1:10

@@ -28,5 +28,6 @@ enabled  = true
 port     = {{ ssh_port }}
 filter   = sshd
 logpath  = /var/log/auth.log
-maxretry = 3        # Stricter for SSH — ban after 3 failures
-bantime  = 7200     # 2 hours for SSH offenders
+# Stricter for SSH — ban after 3 failures for 2 hours
+maxretry = 3
+bantime  = 7200

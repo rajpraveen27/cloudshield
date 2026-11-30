@@ -70,6 +70,13 @@
     mode: "0644"
   notify: Restart nagios4
 
+- name: "Nagios | Allow Nagios4 Web UI access (controlled by AWS Security Group)"
+  replace:
+    path: /etc/apache2/conf-available/nagios4-cgi.conf
+    regexp: '^\s*Require\s+ip\s+.*$'
+    replace: '    Require all granted'
+  notify: Restart apache2
+
 - name: "Nagios | Allow port 80 in UFW if UFW is active"
   ufw:
     rule: allow

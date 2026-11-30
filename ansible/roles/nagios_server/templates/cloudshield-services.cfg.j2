@@ -18,42 +18,42 @@ define service {
     use                     generic-service
     host_name               web-server,control-node
     service_description     CPU Load (NRPE)
-    check_command           check_nrpe!check_load
+    check_command           check_cloudshield_nrpe!check_load
 }
 
 define service {
     use                     generic-service
     host_name               web-server,control-node
     service_description     Root Disk Usage (NRPE)
-    check_command           check_nrpe!check_disk
+    check_command           check_cloudshield_nrpe!check_disk
 }
 
 define service {
     use                     generic-service
     host_name               web-server,control-node
     service_description     Memory Usage (NRPE)
-    check_command           check_nrpe!check_mem
+    check_command           check_cloudshield_nrpe!check_mem
 }
 
 define service {
     use                     generic-service
     host_name               web-server
     service_description     Nginx Process (NRPE)
-    check_command           check_nrpe!check_nginx
+    check_command           check_cloudshield_nrpe!check_nginx
 }
 
 define service {
     use                     generic-service
     host_name               web-server,control-node
     service_description     Auditd Process (NRPE)
-    check_command           check_nrpe!check_auditd
+    check_command           check_cloudshield_nrpe!check_auditd
 }
 
 define service {
     use                     generic-service
     host_name               web-server,control-node
     service_description     Fail2ban Process (NRPE)
-    check_command           check_nrpe!check_fail2ban
+    check_command           check_cloudshield_nrpe!check_fail2ban
 }
 
 define service {
