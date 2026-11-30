@@ -33,6 +33,15 @@ resource "aws_security_group" "control_node" {
     cidr_blocks = [var.allowed_ssh_cidr]
   }
 
+  # Inbound: NRPE from monitoring server only
+  ingress {
+    description     = "NRPE from monitoring server only"
+    from_port       = 5666
+    to_port         = 5666
+    protocol        = "tcp"
+    security_groups = [aws_security_group.monitoring.id]
+  }
+
   # Outbound: All traffic allowed (needs internet for package downloads, AWS API)
   egress {
     description = "All outbound traffic"
