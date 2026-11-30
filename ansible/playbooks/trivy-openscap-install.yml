@@ -56,10 +56,8 @@
     - name: "OpenSCAP | Install OpenSCAP scanner and SCAP Security Guide"
       apt:
         name:
-          - libopenscap8        # OpenSCAP library
-          - openscap-scanner    # Command-line scanner (oscap)
+          - openscap-scanner    # Command-line scanner (oscap) and libopenscap
           - scap-security-guide # CIS, STIG, and other profiles
-          - python3-openscap    # Python bindings (optional)
         state: present
         update_cache: true
       tags: [openscap]
