@@ -6,6 +6,11 @@ define command {
 }
 
 define command {
+    command_name    check_cloudshield_host_alive
+    command_line    /usr/lib/nagios/plugins/check_tcp -H $HOSTADDRESS$ -p 5666
+}
+
+define command {
     command_name    check_cloudshield_compliance
     command_line    /usr/bin/python3 /usr/lib/nagios/plugins/check_cloudshield_compliance.py --bucket {{ cloudshield_reports_bucket }} --region {{ cloudshield_aws_region }}
 }
